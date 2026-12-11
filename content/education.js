@@ -14,11 +14,10 @@ SITE.education = [
       "Thesis: “Non-Enzymatic, Non-Invasive Glucose Sensor and Cholesterol Sensor for Diabetes Monitoring and Cardiovascular Disease Prevention”",
     ],
   },
-  {
-    period: "2019.03 – 2023.08",
-    degree: "B.Eng. in Materials Science and Engineering",
-    school: "Pukyong National University, South Korea",
-    details:
-    [],
-  },
+{
+  period: "2019.03 – 2023.08",
+  degree: "B.Eng. in Materials Science and Engineering",
+  school: "Pukyong National University, South Korea",
+  details: [],
+},
 ];
