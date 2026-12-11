@@ -18,8 +18,7 @@ SITE.education = [
     period: "2019.03 – 2023.08",
     degree: "B.Eng. in Materials Science and Engineering",
     school: "Pukyong National University, South Korea",
-    details: [
-      "GPA 3.8 / 4.5",
-    ],
+    details:
+    [],
   },
 ];
