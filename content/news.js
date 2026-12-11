@@ -6,9 +6,9 @@
 // =====================================================================
 
 SITE.news = [
-  { date: "2026.04", text: "Received the **Asflo Young Future Researcher Award** at the Korea Powder Metallurgy & Materials Conference." },
-  { date: "2026", text: "Review on neonatal non-invasive monitoring published in *Biosensors and Bioelectronics*. [Paper](https://doi.org/10.1016/j.bios.2026.119387)" },
+  { date: "2026.04", text: "Received the **Asflo Young Future Researcher Award** at the Korea Powder Metallurgy & Materials Conference." }, 
   { date: "2026", text: "First-author review on electrochemical sensing of plant signaling molecules published in *Trends in Analytical Chemistry*. [Paper](https://doi.org/10.1016/j.trac.2026.119206)" },
+  { date: "2026", text: "First-author research article on 3D CuNi foam-based non-enzymatic glucose sensors using screen-printed electrodes published in *Microchemical Journal*. [Paper](https://doi.org/10.1016/j.microc.2025.116783)" },
   { date: "2025.08", text: "Received my M.S. in Humanbio Convergence from Pukyong National University (GPA 4.5/4.5)." },
   { date: "2025.04", text: "Selected as Principal Investigator for a WISET research project on non-invasive glucose and cholesterol sensors." },
   { date: "2025.03", text: "Received the **Shinhan Diamond Outstanding Presentation Award** and the **Asflo Young Future Researcher Award**." },
