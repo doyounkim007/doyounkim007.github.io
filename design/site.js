@@ -26,6 +26,7 @@ window.SITE = {};
     patents: 'content/patents.js',
     presentations: 'content/presentations.js',
     awards: 'content/awards.js',
+    gallery: 'content/gallery.js',
     skills: 'content/skills.js'
   };
 
@@ -221,6 +222,160 @@ window.SITE = {};
     return section('awards', 'Honors & Awards', '', html);
   }
 
+  // ---------------- Academic Activities (Gallery) ----------------
+  // 서식 기호를 뺀 순수 글자 (사진 설명을 alt 글로 쓸 때)
+  function plain(s) {
+    return String(s == null ? '' : s)
+      .replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1')
+      .replace(/\*+/g, '');
+  }
+
+  function galleryItems() {
+    var g = SITE.gallery;
+    return g ? list(g.items).filter(function (it) { return it && has(it.photo); }) : [];
+  }
+
+  function captionHtml(it) {
+    return md(it.caption) + (has(it.link) ? ' ' + link(it.link, 'More&nbsp;→') : '');
+  }
+
+  // 사진 파일을 찾지 못하면 깨진 그림 대신 안내 상자를 보여줌
+  SITE._missingPhoto = function (img) {
+    var box = document.createElement('div');
+    box.className = 'g-missing';
+    box.innerHTML = 'Photo not found<br><code>' + esc(img.getAttribute('src')) + '</code>';
+    img.parentNode.replaceChild(box, img);
+  };
+
+  function renderGallery(g) {
+    var items = galleryItems();
+    if (!items.length) return '';
+
+    var cats = [];
+    items.forEach(function (it) {
+      if (has(it.category) && cats.indexOf(it.category) < 0) cats.push(it.category);
+    });
+
+    var html = has(g.intro) ? '<p>' + md(g.intro) + '</p>' : '';
+    if (cats.length > 1) {
+      html += '<div class="gallery-filters" role="group" aria-label="Filter photos">' +
+        '<button type="button" class="chip active" data-cat="">All</button>' +
+        cats.map(function (c) {
+          return '<button type="button" class="chip" data-cat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('') + '</div>';
+    }
+
+    html += '<div class="gallery-grid">' + items.map(function (it, i) {
+      return '<figure class="g-card" data-cat="' + esc(it.category || '') + '" data-i="' + i + '">' +
+        '<button type="button" class="g-photo" aria-label="Enlarge photo">' +
+          '<img src="' + esc(it.photo) + '" alt="' + esc(it.alt || plain(it.caption)) + '" loading="lazy"' +
+          ' style="object-position:' + esc(it.position || '50% 50%') + '" onerror="SITE._missingPhoto(this)">' +
+        '</button>' +
+        '<figcaption>' +
+          '<div class="g-meta"><span class="g-date">' + esc(it.date) + '</span>' +
+            (has(it.category) ? '<span class="tag">' + esc(it.category) + '</span>' : '') + '</div>' +
+          '<div class="g-caption">' + captionHtml(it) + '</div>' +
+        '</figcaption></figure>';
+    }).join('') + '</div>';
+
+    html += '<div class="g-more-wrap"><button type="button" class="btn g-more" hidden></button></div>';
+    return section('gallery', g.title || 'Gallery', '', html);
+  }
+
+  // 분류 버튼, "Show all" 버튼, 사진 크게 보기
+  function setupGallery() {
+    var sec = document.getElementById('gallery');
+    if (!sec) return;
+    var items = galleryItems();
+    var limit = parseInt(SITE.gallery.showFirst, 10) || 0;
+    var cards = [].slice.call(sec.querySelectorAll('.g-card'));
+    var moreBtn = sec.querySelector('.g-more');
+    var cat = '';
+    var expanded = false;
+
+    function matching() {
+      return cards.filter(function (c) { return !cat || c.getAttribute('data-cat') === cat; });
+    }
+
+    function apply() {
+      var m = matching();
+      cards.forEach(function (c) { c.hidden = true; });
+      m.forEach(function (c, i) { c.hidden = !expanded && limit > 0 && i >= limit; });
+      var hiddenCount = (!expanded && limit > 0) ? Math.max(0, m.length - limit) : 0;
+      moreBtn.hidden = hiddenCount === 0;
+      moreBtn.textContent = 'Show all (' + m.length + ')';
+    }
+
+    [].slice.call(sec.querySelectorAll('.chip')).forEach(function (chip, _, chips) {
+      chip.addEventListener('click', function () {
+        chips.forEach(function (c) { c.classList.remove('active'); });
+        chip.classList.add('active');
+        cat = chip.getAttribute('data-cat');
+        expanded = false;
+        apply();
+      });
+    });
+    moreBtn.addEventListener('click', function () { expanded = true; apply(); });
+    apply();
+
+    // ---- 사진 크게 보기 ----
+    var lb = document.createElement('div');
+    lb.className = 'lightbox';
+    lb.hidden = true;
+    lb.setAttribute('role', 'dialog');
+    lb.setAttribute('aria-modal', 'true');
+    lb.innerHTML =
+      '<button type="button" class="lb-btn lb-close" aria-label="Close">×</button>' +
+      '<button type="button" class="lb-btn lb-prev" aria-label="Previous photo">‹</button>' +
+      '<button type="button" class="lb-btn lb-next" aria-label="Next photo">›</button>' +
+      '<figure><img alt=""><figcaption></figcaption></figure>';
+    document.body.appendChild(lb);
+    var lbImg = lb.querySelector('img');
+    var lbCap = lb.querySelector('figcaption');
+    var order = [];
+    var pos = 0;
+
+    function show() {
+      var it = items[order[pos]];
+      lbImg.src = it.photo;
+      lbImg.alt = it.alt || plain(it.caption);
+      lbCap.innerHTML = '<span class="g-date">' + esc(it.date) + '</span>' + captionHtml(it);
+      var many = order.length > 1;
+      lb.querySelector('.lb-prev').hidden = !many;
+      lb.querySelector('.lb-next').hidden = !many;
+    }
+    function open(index) {
+      order = matching().map(function (c) { return parseInt(c.getAttribute('data-i'), 10); });
+      pos = Math.max(0, order.indexOf(index));
+      show();
+      lb.hidden = false;
+      document.body.style.overflow = 'hidden';
+      lb.querySelector('.lb-close').focus();
+    }
+    function close() {
+      lb.hidden = true;
+      document.body.style.overflow = '';
+    }
+    function step(d) { pos = (pos + d + order.length) % order.length; show(); }
+
+    cards.forEach(function (c) {
+      c.querySelector('.g-photo').addEventListener('click', function () {
+        if (c.querySelector('.g-missing')) return;
+        open(parseInt(c.getAttribute('data-i'), 10));
+      });
+    });
+    lb.querySelector('.lb-close').addEventListener('click', close);
+    lb.querySelector('.lb-prev').addEventListener('click', function () { step(-1); });
+    lb.querySelector('.lb-next').addEventListener('click', function () { step(1); });
+    lb.addEventListener('click', function (e) { if (e.target === lb) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft' && order.length > 1) step(-1);
+      else if (e.key === 'ArrowRight' && order.length > 1) step(1);
+    });
+  }
+
   function renderSkills(groups) {
     if (!list(groups).length) return '';
     var html = '<div class="skills">' + groups.map(function (g) {
@@ -254,13 +409,16 @@ window.SITE = {};
     html += renderPatents(SITE.patents);
     html += renderPresentations(SITE.presentations);
     html += renderAwards(SITE.awards);
+    html += renderGallery(SITE.gallery);
     html += renderSkills(SITE.skills);
     main.innerHTML = html;
+    setupGallery();
 
     // 위쪽 메뉴: 실제로 있는 섹션만 보여줌
     var navItems = [
       ['news', 'News', true], ['research', 'Research', false], ['education', 'Education', true],
-      ['publications', 'Publications', false], ['awards', 'Awards', true]
+      ['publications', 'Publications', false], ['awards', 'Awards', true],
+      ['gallery', (SITE.gallery && SITE.gallery.menu) || 'Gallery', true]
     ];
     var nav = navItems.filter(function (n) { return document.getElementById(n[0]); }).map(function (n) {
       return '<a href="#' + n[0] + '"' + (n[2] ? ' class="hide-sm"' : '') + '>' + n[1] + '</a>';
@@ -283,9 +441,15 @@ window.SITE = {};
     });
 
     // 주소에 #publications 같은 표시가 있으면 그 위치로 이동
+    // (사진이 모두 로드된 뒤에 이동해야 위치가 어긋나지 않아요)
     if (location.hash) {
-      var target = document.getElementById(location.hash.slice(1));
-      if (target) target.scrollIntoView();
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+      var goToHash = function () {
+        var target = document.getElementById(location.hash.slice(1));
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+      };
+      goToHash();
+      window.addEventListener('load', goToHash);
     }
   }
 

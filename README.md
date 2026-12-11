@@ -36,11 +36,13 @@ homepage/
 │   ├─ patents.js        Patents (특허)
 │   ├─ presentations.js  Presentations (학회 발표)
 │   ├─ awards.js         Honors & Awards (수상)
+│   ├─ gallery.js        Academic Activities (학회·수상·연구·공동연구 사진)
 │   └─ skills.js         Technical Skills (기술)
 │
 ├─ images/             ← 사진·그림
 │   ├─ profile.jpg       프로필 사진
-│   └─ research-overview.png  연구 그림
+│   ├─ research-overview.png  연구 그림
+│   └─ gallery/          Academic Activities 사진을 넣는 폴더
 │
 ├─ files/              ← 다운로드용 파일
 │   └─ CV_Doyoun_Kim.pdf  "CV" 버튼이 여는 파일
@@ -168,14 +170,53 @@ Research Experience에서는 `pi: true`로 적으면 파란 **PI** 표시가 붙
   { date: "2027.05", title: "Best Poster Award", org: "ABC Conference" },
 ```
 
-### 4-10. Technical Skills (`content/skills.js`)
+### 4-10. Academic Activities 사진 추가 (`content/gallery.js` + `images/gallery/`)
+학회 발표, 수상, 연구 활동, 공동연구 사진을 올리는 곳이에요. 사진 아래에 날짜와 설명이 보이고, 사진을 누르면 크게 볼 수 있어요.
+**사진이 하나도 없으면 이 섹션은 홈페이지에 보이지 않아요.** 첫 사진을 추가하면 나타나요.
+
+**① 사진 올리기**
+- GitHub 저장소에서 `images` → `gallery` 폴더로 들어가요.
+- **Add file → Upload files**로 사진을 올리고 **Commit changes**를 눌러요.
+- 파일 이름은 영어 소문자·숫자·하이픈만 써요. 예) `2026-04-kpmmc-oral.jpg`
+- 사진은 한 장에 1MB 이하로 줄여서 올리는 게 좋아요. 방법은 `images/gallery/README.md`에 있어요.
+
+**② `content/gallery.js`에 사진 정보 추가**
+`↓↓↓ 여기에 사진을 추가하세요 ↓↓↓` 줄 바로 아래에 붙여 넣어요. 위에 있을수록 먼저 보여요.
+```js
+    {
+      photo: "images/gallery/2026-04-kpmmc-oral.jpg",
+      date: "2026.04",
+      category: "Conference",
+      caption: "Oral presentation at the Korea Powder Metallurgy & Materials Conference",
+    },
+```
+
+| 항목 | 설명 |
+|---|---|
+| `photo` | 사진 경로. **대문자와 소문자까지 똑같이** 적어야 해요. (`.JPG`와 `.jpg`는 달라요) |
+| `date` | 날짜. 자유 형식이에요. (`"2026.04"`, `"Oct. 2025"` 등) |
+| `category` | 분류: `"Conference"`, `"Award"`, `"Research"`, `"Collaboration"` 중 하나. 분류가 2가지 이상이면 사진 위에 분류 버튼이 자동으로 생겨요. 새 이름을 쓰면 그 이름의 버튼이 생겨요. |
+| `caption` | 사진 아래 설명. `**굵게**`, `[글자](링크)`를 쓸 수 있어요. |
+| `position` *(선택)* | 사진이 잘려 보일 때 보일 부분을 조절해요. 예) `position: "50% 20%"` (세로 숫자가 작을수록 위쪽이 보여요) |
+| `link` *(선택)* | 관련 기사나 학회 페이지 주소. 설명 옆에 "More →" 링크가 생겨요. |
+
+**그 밖의 설정** (`gallery.js` 위쪽)
+- `title`: 섹션 제목. `"Gallery"`로 바꿔도 돼요.
+- `menu`: 위쪽 메뉴에 보이는 이름이에요.
+- `showFirst: 6`: 처음에 사진 6장만 보이고, 나머지는 **Show all** 버튼으로 펼쳐져요. `0`으로 하면 모두 보여요.
+
+**사진 대신 "Photo not found"가 보이면** `photo`에 적은 파일 이름과 실제 파일 이름이 다른 거예요. 대문자, 소문자, 확장자(.jpg/.png)를 확인하세요.
+
+**사진을 지우려면** `gallery.js`에서 그 사진의 `{`부터 `},`까지를 지우면 돼요. 사진 파일은 남아 있어도 괜찮아요.
+
+### 4-11. Technical Skills (`content/skills.js`)
 `items` 안에 줄을 추가하거나 지우면 돼요.
 
-### 4-11. 마지막 업데이트 날짜, 브라우저 탭 제목
+### 4-12. 마지막 업데이트 날짜, 브라우저 탭 제목
 - 맨 아래 "Last updated": `content/profile.js`의 `lastUpdated`
 - 검색 결과에 보이는 설명: `index.html` 위쪽의 `<meta name="description" ...>`
 
-### 4-12. (선택) 색 바꾸기
+### 4-13. (선택) 색 바꾸기
 `design/style.css` 위쪽의 `--accent: #2f5fd0;`가 링크와 강조에 쓰이는 파란색이에요. 다른 색 코드로 바꿔 보세요.
 
 ---
@@ -229,6 +270,9 @@ GitHub Pages는 GitHub이 무료로 제공하는 홈페이지 공간이에요. �
 
 ### 방법 C. 내 컴퓨터에서 고친 뒤 다시 올리기
 내 컴퓨터의 `homepage` 폴더에서 고치고 미리 본 다음, 바뀐 파일만 방법 B처럼 올려요. 같은 이름이면 덮어써져요.
+
+> ⚠️ **GitHub에서 직접 고친 적이 있다면 조심하세요.** 내 컴퓨터의 파일은 GitHub에서 고친 내용을 모르기 때문에, 그대로 올리면 GitHub에서 고친 내용이 사라져요.
+> 내 컴퓨터에서 작업하기 전에 저장소의 초록색 **Code → Download ZIP**으로 최신 파일을 받아서 그 파일로 작업하세요.
 
 > 💡 실수해도 괜찮아요. GitHub은 모든 수정 기록을 저장해요. 파일을 열고 **History**를 누르면 예전 버전을 볼 수 있어요.
 
